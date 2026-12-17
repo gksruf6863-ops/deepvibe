@@ -6,7 +6,7 @@
 <title>즐겁고 안전한 겨울방학</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
   /* ── IKEA 디자인 토큰 (insane-design · ikea/design.md) ──
      따뜻한 오프화이트 바닥 + #111 글씨, 노랑은 '큰 행동 면'에만, 파랑은 보조.
@@ -20,7 +20,13 @@
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{width:100%;height:100%;overflow:hidden;background:#E9E6E0;
-    font-family:"Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;color:var(--fg);font-weight:400}
+    font-family:var(--f-head);color:var(--fg);font-weight:400}
+  /* 글꼴: 제목·강조는 주아(둥글고 통통), 설명 글은 고운돋움(부드럽고 잘 읽힘). 둘 다 한 굵기뿐이라 가짜 굵게는 끔 */
+  :root{--f-head:"Jua","Malgun Gothic","맑은 고딕",sans-serif;--f-body:"Gowun Dodum","Malgun Gothic","맑은 고딕",sans-serif}
+  *{font-synthesis:none}
+  p,.desc,.meta,.hint,.note>span,.fb span,.pledge li span,.call,.divider li i,.part .top span{font-family:var(--f-body)}
+  p b,.note b,.fb b,.pledge li em,.call b{font-family:var(--f-head)}
+  h1,h2,.word,.q,.big{letter-spacing:-1px!important}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
   :focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fg),inset 0 0 0 5px #fff,inset 0 0 0 7px var(--fg)}
 
@@ -35,9 +41,8 @@
   .brand{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
   .brand .tile{width:48px;height:48px;border-radius:6px;background:var(--y);display:grid;place-items:center}
   .brand .tile svg{width:38px;height:38px}
-  nav{display:flex;gap:30px;flex:1}
-  .tab{font-size:19px;padding:8px 0;display:inline-flex;flex-direction:column;align-items:center;transition:opacity .4s var(--ease)}
-  .tab::after{content:attr(data-label);height:0;visibility:hidden;overflow:hidden;font-weight:700} /* 굵어져도 폭 유지 */
+  nav{display:flex;align-items:center;gap:30px;flex:1}
+  .tab{font-size:19px;line-height:28px;height:44px;padding:8px 0;display:inline-block;transition:opacity .4s var(--ease)}
   .tab:hover,.tab.on{font-weight:700}
   .tab.on span{box-shadow:inset 0 -8px 0 var(--y)}
   .pill{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 26px;border-radius:9999px;font-size:17px;font-weight:700;white-space:nowrap;
@@ -592,6 +597,27 @@
       });
     });
   });
+
+  // ?print : 18장을 한 장씩 이어 붙여 PDF로 인쇄 (Canva 가져오기용)
+  if(location.search.indexOf('print')>=0){
+    var css=document.createElement('style');
+    css.textContent='@page{size:1600px 900px;margin:0}html,body{overflow:visible;height:auto;background:#FFFEFB}'+
+      '.pstage{position:relative!important;left:0!important;top:0!important;transform:none!important;break-after:page;'+
+      'width:1600px;height:900px;overflow:hidden;background:var(--bg);word-break:keep-all}'+
+      '.slide.active{animation:none}';
+    document.head.appendChild(css);
+    stage.remove();
+    slides.forEach(function(_,k){
+      var c=stage.cloneNode(true); c.removeAttribute('id'); c.classList.add('pstage');
+      var ss=c.querySelectorAll('.slide'), t=+ss[k].getAttribute('data-t');
+      [].forEach.call(ss,function(s,j){ s.classList.toggle('active',j===k); });
+      [].forEach.call(c.querySelectorAll('.tab'),function(el){ el.classList.toggle('on', +el.getAttribute('data-t')===t); });
+      var sg=c.querySelector('#segs'); sg.innerHTML=''; slides.forEach(function(_,j){ var x=document.createElement('i'); x.className=j<k?'done':(j===k?'cur':''); sg.appendChild(x); });
+      c.querySelector('#page').innerHTML=pad(k+1)+' <span>/ '+pad(slides.length)+'</span>';
+      document.body.appendChild(c);
+    });
+    return;
+  }
 
   var start=parseInt(location.hash.slice(1),10);
   slides[0].classList.add('active');
