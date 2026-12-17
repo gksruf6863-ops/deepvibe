@@ -4,440 +4,535 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>즐겁고 안전한 겨울방학</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-  /* ── LEGO 디자인 토큰 (insane-design · lego/design.md) ──
-     흰 바탕 + 연한 알파 테두리, 파랑=행동, 노랑=홍보 순간에만, 둥근 알약 버튼, 8px 카드 */
+  /* ── IKEA 디자인 토큰 (insane-design · ikea/design.md) ──
+     따뜻한 오프화이트 바닥 + #111 글씨, 노랑은 '큰 행동 면'에만, 파랑은 보조.
+     굵기는 400 → 700/800 점프만, 반경 .5rem, 그림자·그라데이션 없음.
+     그림은 조립 설명서처럼 검은 선 그림(이모지 대신). */
   :root{
-    --action:#005AD2; --action-hover:#0045B7; --action-pressed:#011C58;
-    --accent:#FFD502; --accent-hover:#FAC400;
-    --text:#141414; --text-strong:#3D3D3D; --text-subdued:#636363;
-    --layer:#FFFFFF; --layer-muted:#F7F7F7; --layer-subdued:#F2F2F2; --layer-primary:#E5F2FF;
-    --frame:#0000000F; --line:#0000001A; --focus:#0DADE4;
-    --positive:#008439; --negative:#BD0000; --emphasis:#E96F14; --earth-blue:#00395D;
-    --shadow-100:0px 1px 1px #0000000F, 0px 2px 2px -1px #00000017, 0px 4px 2px -2px #00000026;
-    --r-card:8px; --r-hero:16px; --pill:999px;
-
-    /* 주제별 색 (LEGO 색 계열 안에서 선택) */
-    --t:var(--action); --t-on:#fff; --t-tint:var(--layer-primary);
+    --bg:#FFFEFB; --fg:#111111; --paper:#FFFFFF;
+    --y:#FFDB00; --y-hover:#FFE53A; --b:#0058A3;
+    --line:#F0EDE8; --grey:#DFDFDF; --mute:#484848; --no:#D7262B;
+    --r:8px; --ease:cubic-bezier(1,.26,.51,.72);
   }
-  .fire  {--t:var(--emphasis); --t-on:#fff;     --t-tint:#FDF0E6}
-  .road  {--t:var(--action);   --t-on:#fff;     --t-tint:var(--layer-primary)}
-  .health{--t:var(--positive); --t-on:#fff;     --t-tint:#E6F4EC}
-  .cyber {--t:var(--accent);   --t-on:var(--text); --t-tint:#FFF7CC}
-  .cover {--t:var(--earth-blue);--t-on:#fff;    --t-tint:var(--layer-primary)}
-
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{width:100%;height:100%;overflow:hidden;background:var(--layer-subdued);
-    font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;color:var(--text)}
-  .emoji{font-family:"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;font-weight:400}
+  html,body{width:100%;height:100%;overflow:hidden;background:#E9E6E0;
+    font-family:"Noto Sans KR","Malgun Gothic","맑은 고딕",system-ui,sans-serif;color:var(--fg);font-weight:400}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+  :focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--fg),inset 0 0 0 5px #fff,inset 0 0 0 7px var(--fg)}
 
-  /* 1600x900 무대를 화면에 맞춰 확대/축소 */
   #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;
-    background:var(--layer);overflow:hidden;box-shadow:var(--shadow-100);word-break:keep-all}
+    background:var(--bg);overflow:hidden;word-break:keep-all}
 
-  /* ── 상단: 노랑 안내 띠 + 흰 메뉴 줄 ── */
-  #banner{position:absolute;left:0;right:0;top:0;height:44px;background:var(--accent);color:var(--text);
-    display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;font-weight:700;z-index:6}
-  #nav{position:absolute;left:0;right:0;top:44px;height:76px;background:var(--layer);border-bottom:1px solid var(--line);
-    display:flex;align-items:center;padding:0 48px;gap:40px;z-index:6}
-  #nav .brand{display:flex;align-items:center;gap:10px;font-size:28px;font-weight:700;white-space:nowrap}
-  #nav .brand .emoji{font-size:40px}
-  #nav ul{display:flex;gap:8px;list-style:none;flex:1;height:100%}
-  #nav li{display:flex;align-items:center;padding:0 18px;font-size:22px;font-weight:500;color:var(--text-strong);
-    position:relative;height:100%}
-  #nav li.on{color:var(--action);font-weight:700}
-  #nav li.on::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:var(--action)}
-  #page{font-size:20px;font-weight:500;color:var(--text-subdued);background:var(--layer-subdued);
-    padding:6px 18px;border-radius:var(--pill);white-space:nowrap}
+  /* 선 그림 공통 */
+  .ic{fill:none;stroke:var(--fg);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 
-  #bar{position:absolute;left:0;bottom:0;height:6px;background:var(--action);transition:width .3s;z-index:6}
-  #hint{position:absolute;left:24px;bottom:14px;font-size:16px;font-weight:500;color:var(--text-subdued);z-index:6;
-    background:var(--layer-subdued);padding:4px 14px;border-radius:var(--pill);transition:opacity 1s}
-  #snow{position:absolute;left:0;top:120px;width:1600px;height:780px;pointer-events:none;z-index:5}
+  /* ── 상단 바 ── */
+  #top{position:absolute;left:0;right:0;top:0;height:96px;display:flex;align-items:center;gap:44px;padding:0 56px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:800;letter-spacing:-.3px;white-space:nowrap}
+  .brand .tile{width:48px;height:48px;border-radius:6px;background:var(--y);display:grid;place-items:center}
+  .brand .tile svg{width:38px;height:38px}
+  nav{display:flex;gap:30px;flex:1}
+  .tab{font-size:19px;padding:8px 0;display:inline-flex;flex-direction:column;align-items:center;transition:opacity .4s var(--ease)}
+  .tab::after{content:attr(data-label);height:0;visibility:hidden;overflow:hidden;font-weight:700} /* 굵어져도 폭 유지 */
+  .tab:hover,.tab.on{font-weight:700}
+  .tab.on span{box-shadow:inset 0 -8px 0 var(--y)}
+  .pill{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 26px;border-radius:9999px;font-size:17px;font-weight:700;white-space:nowrap;
+    transition:background .15s var(--ease)}
+  .pill.sec{background:var(--paper);border:1px solid var(--grey)}
+  .pill.sec:hover{background:#F5F5F5} .pill.sec:active{background:var(--grey)}
+  .pill.pri{background:var(--fg);color:#fff}
+  .pill.pri:hover{background:#333} .pill.pri:active{background:#000}
+
+  /* ── 아래 바 ── */
+  #bar{position:absolute;left:0;right:0;bottom:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 56px;border-top:1px solid var(--line)}
+  .hint{font-size:15px;color:var(--mute);display:flex;gap:6px;align-items:center}
+  kbd{font-family:inherit;font-size:13px;font-weight:700;border:1px solid var(--grey);background:var(--paper);border-radius:4px;padding:1px 7px}
+  #segs{display:flex;gap:5px}
+  #segs i{width:22px;height:6px;border-radius:1px;background:var(--grey);transition:background .2s,width .2s}
+  #segs i.done{background:var(--fg)}
+  #segs i.cur{background:var(--fg);width:44px}
+  #page{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;min-width:90px;text-align:right}
+  #page span{color:var(--mute);font-weight:400}
 
   /* ── 슬라이드 ── */
-  .slide{position:absolute;left:0;right:0;top:120px;bottom:0;padding:36px 72px 48px;display:none;flex-direction:column}
-  .slide.active{display:flex}
-  .slide.active .pop{animation:pop .45s ease both}
-  .slide.active .pop:nth-child(2){animation-delay:.06s}
-  .slide.active .pop:nth-child(3){animation-delay:.12s}
-  .slide.active .pop:nth-child(4){animation-delay:.18s}
-  .slide.active .pop:nth-child(5){animation-delay:.24s}
-  .still .pop,.still .art{animation:none!important}
-  @keyframes pop{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.pop,.art{animation:none!important}}
+  #main{position:absolute;left:0;right:0;top:96px;bottom:64px}
+  .slide{position:absolute;inset:0;padding:40px 56px 36px;display:none;flex-direction:column;gap:28px}
+  .slide.active{display:flex;animation:fade .25s ease-out}
+  .slide.cover.active,.slide.divider.active,.slide.quiz.active,.slide.pledge.active{display:grid}
+  .slide:not(.active){display:none}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.slide.active{animation:none}}
 
-  .head{display:flex;align-items:center;gap:18px;margin-bottom:28px}
-  .badge{background:var(--t);color:var(--t-on);font-size:22px;font-weight:700;padding:6px 20px;border-radius:var(--pill);white-space:nowrap}
-  h2{font-size:54px;font-weight:700;letter-spacing:-.5px}
-  h2 .emoji{margin-right:8px}
+  .kicker{font-size:20px;font-weight:700;color:var(--b);margin-bottom:8px}
+  h2{font-size:56px;font-weight:800;letter-spacing:-1.5px;line-height:1.15}
 
-  /* 카드: 그림 먼저(받침대) → 제목·설명 */
-  .grid{display:grid;gap:24px;flex:1;min-height:0}
-  .g2{grid-template-columns:repeat(2,1fr)}
-  .g3{grid-template-columns:repeat(3,1fr)}
-  .g4{grid-template-columns:repeat(4,1fr)}
-  .card{background:var(--layer);border:1px solid var(--frame);border-radius:var(--r-card);box-shadow:var(--shadow-100);
-    overflow:hidden;display:flex;flex-direction:column;min-height:0}
-  .plinth{flex:1;min-height:150px;background:var(--t-tint);display:flex;align-items:center;justify-content:center;position:relative}
-  .plinth .emoji{font-size:110px;line-height:1}
-  .card .body{padding:22px 28px 26px}
-  .card h3{font-size:34px;font-weight:700;margin-bottom:8px}
-  .card p{font-size:26px;line-height:1.5;color:var(--text-strong)}
-  .card p b{color:var(--action)}
-  .num{position:absolute;left:18px;top:18px;width:52px;height:52px;border-radius:50%;background:var(--t);color:var(--t-on);
-    font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center}
-  .kicker{display:inline-block;font-size:20px;font-weight:700;color:var(--t-on);background:var(--t);
-    padding:3px 14px;border-radius:var(--pill);margin-bottom:12px}
+  /* 단계 패널 (설명서 한 칸) */
+  .steps{display:grid;gap:22px;flex:1;min-height:0}
+  .c3{grid-template-columns:repeat(3,1fr)} .c4{grid-template-columns:repeat(4,1fr)}
+  .step{position:relative;background:var(--paper);border:2px solid var(--line);border-radius:var(--r);padding:26px 28px 30px;display:flex;flex-direction:column;min-height:0}
+  .step .n{font-size:44px;font-weight:800;line-height:1}
+  .step .fig{flex:1;display:grid;place-items:center;min-height:0;padding:8px 0}
+  .pic{position:relative;width:180px;height:180px}
+  .pic svg{width:100%;height:100%}
+  .step h3{font-size:32px;font-weight:700;letter-spacing:-.5px;margin-bottom:8px}
+  .step p{font-size:22px;line-height:1.45;color:var(--mute)}
+  .step p b{color:var(--fg);font-weight:700}
+  .flow .step:not(:last-child)::after{content:"";position:absolute;right:-19px;top:50%;width:14px;height:14px;
+    border-top:4px solid var(--fg);border-right:4px solid var(--fg);transform:translate(0,-50%) rotate(45deg);z-index:2}
+  .step.row{flex-direction:row;align-items:center;gap:26px;padding:24px 28px}
+  .step.row .pic{flex:0 0 120px;width:120px;height:120px}
 
-  /* 가로형 카드 */
-  .card.row{flex-direction:row}
-  .card.row .plinth{flex:0 0 190px}
-  .card.row .plinth .emoji{font-size:96px}
-  .card.row .body{display:flex;flex-direction:column;justify-content:center}
+  /* 옳음/틀림 표시 */
+  .mk{position:absolute;top:-6px;right:-14px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:34px;font-weight:800;line-height:1}
+  .mk.ok{background:var(--fg);color:var(--y)}
+  .mk.no{background:var(--no);color:#fff}
+  .step.row .mk{width:44px;height:44px;font-size:26px;right:-10px}
 
-  /* 안내 문구 */
-  .note{margin-top:24px;background:var(--layer-primary);border-radius:var(--r-card);padding:18px 28px;
-    font-size:28px;font-weight:500;display:flex;align-items:center;gap:14px}
-  .note b{color:var(--action);font-weight:700}
-  .note .emoji{font-size:36px}
+  /* 노란 알림 줄 */
+  .note{display:flex;align-items:center;gap:22px;background:var(--y);border-radius:var(--r);padding:16px 30px;font-size:28px}
+  .note b{font-weight:800}
+  .note .pic{flex:0 0 64px;width:64px;height:64px}
+  .note .bang{flex:0 0 52px;height:52px;border-radius:50%;background:var(--fg);color:var(--y);display:grid;place-items:center;font-size:32px;font-weight:800}
+  .note .vs{display:flex;align-items:center;gap:14px;margin-left:auto;font-size:22px;font-weight:700}
+  .note .vs .pic{flex-basis:56px;width:56px;height:56px}
+  .note .vs .mk{width:30px;height:30px;font-size:18px;top:-8px;right:-10px}
 
-  /* ── 큰 그림 영역(히어로): 표지·주제 시작 ── */
-  .hero-wrap{padding:36px 72px 48px}
-  .hero{flex:1;background:var(--t);color:var(--t-on);border-radius:var(--r-hero);overflow:hidden;
-    display:grid;grid-template-columns:1.15fr .85fr;align-items:center;position:relative}
-  .hero .copy{padding:0 0 0 80px}
-  .hero .kick{display:inline-block;font-size:24px;font-weight:700;background:var(--layer);color:var(--text);
-    padding:6px 20px;border-radius:var(--pill);margin-bottom:26px}
-  .hero h1{font-size:92px;font-weight:700;line-height:1.15;letter-spacing:-1px}
-  .hero h1 span{color:var(--accent)}
-  .hero p{font-size:32px;margin-top:22px;line-height:1.45;opacity:.95}
-  .cta{display:inline-flex;align-items:center;gap:10px;min-height:60px;padding:0 34px;margin-top:34px;
-    border-radius:var(--pill);font-size:26px;font-weight:700;border:2px solid transparent}
-  .cta.accent{background:var(--accent);color:#000}
-  .cta.primary{background:var(--action);color:#fff}
-  .hero .art{justify-self:center;width:420px;height:420px;border-radius:50%;background:rgba(255,255,255,.16);
-    display:flex;align-items:center;justify-content:center;font-size:250px;animation:bob 3s ease-in-out infinite}
-  .cyber .hero .art{background:rgba(255,255,255,.45)}
-  @keyframes bob{50%{transform:translateY(-12px)}}
+  /* 표지 */
+  .cover{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;padding-bottom:40px}
+  .cover .lead{display:flex;flex-direction:column;justify-content:center;padding-left:8px}
+  .cover .kicker{font-size:22px}
+  .cover h1{font-size:124px;font-weight:800;line-height:1.04;letter-spacing:-5px;margin:6px 0 30px}
+  .cover .desc{font-size:30px;line-height:1.45;margin-bottom:14px}
+  .cover .meta{font-size:20px;color:var(--mute);margin-bottom:40px}
+  .cover .pill{align-self:flex-start;min-height:64px;padding:0 36px;font-size:22px}
+  .slab{background:var(--y);border-radius:var(--r);position:relative;overflow:hidden}
+  .cover .slab{display:flex;flex-direction:column;justify-content:space-between;padding:36px 40px}
+  .cover .slab svg{width:400px;height:400px;align-self:center;margin-top:4px}
+  .cover .slab .cap{display:flex;justify-content:space-between;font-size:20px;font-weight:700;border-top:2px solid var(--fg);padding-top:14px}
 
-  /* ── 퀴즈 ── */
-  .q{background:var(--layer);border:1px solid var(--frame);box-shadow:var(--shadow-100);border-radius:var(--r-card);
-    padding:26px 40px;font-size:44px;font-weight:700;line-height:1.35;display:flex;align-items:center;gap:24px;margin-bottom:24px}
-  .q .qmark{flex:0 0 auto;width:72px;height:72px;border-radius:50%;background:var(--t);color:var(--t-on);
-    display:flex;align-items:center;justify-content:center;font-size:40px}
-  .opts{display:grid;gap:24px;flex:1;min-height:0;grid-template-columns:1fr 1fr}
-  .opt{font:inherit;color:var(--text);background:var(--layer);border:1px solid var(--frame);border-radius:var(--r-card);
-    box-shadow:var(--shadow-100);cursor:pointer;display:flex;align-items:center;outline:3px solid transparent;
-    transition:outline-color .2s,background .2s,opacity .2s}
-  .opt:focus-visible{outline:2px solid var(--focus)}
-  @media (hover:hover) and (pointer:fine){.opt:hover{outline-color:var(--layer-primary)}}
-  .ox .opt{justify-content:center;font-size:160px;font-weight:700;line-height:1}
-  .ox .opt.o{color:var(--action)} .ox .opt.x{color:var(--negative)}
-  .mc .opt{font-size:32px;font-weight:500;text-align:left;overflow:hidden}
-  .mc .opt .pl{flex:0 0 120px;align-self:stretch;background:var(--t-tint);display:flex;align-items:center;justify-content:center;font-size:64px}
-  .mc .opt .tx{padding:0 28px}
-  .opt.right{outline-color:var(--positive);background:#E6F4EC}
-  .opt.wrong{outline-color:var(--negative);background:#FDECEC;animation:no .4s}
-  .opt.dim{opacity:.4}
+  /* 목차: 구성품 */
+  .parts{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;flex:1}
+  .part{background:var(--paper);border:2px solid var(--line);border-radius:var(--r);padding:28px;display:flex;flex-direction:column;transition:border-color .15s var(--ease)}
+  .part:hover{border-color:var(--fg)}
+  .part .top{display:flex;justify-content:space-between;font-size:20px}
+  .part .top b{color:var(--b);font-weight:700} .part .top span{color:var(--mute)}
+  .part .fig{flex:1;display:grid;place-items:center}
+  .part .fig svg{width:170px;height:170px}
+  .part h3{font-size:38px;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+  .part p{font-size:22px;color:var(--mute);line-height:1.45}
+
+  /* 주제 시작 */
+  .divider{display:grid;grid-template-columns:1fr 1.25fr;gap:40px;padding-bottom:40px}
+  .divider .num{position:relative}
+  .divider .num b{position:absolute;left:0;top:-40px;font-size:400px;font-weight:800;line-height:1;letter-spacing:-20px}
+  .divider .num svg{position:absolute;right:20px;bottom:10px;width:280px;height:280px}
+  .divider .slab{background:var(--b);color:#fff;padding:56px 56px 44px;display:flex;flex-direction:column}
+  .divider .slab .kicker{color:var(--y);font-size:22px}
+  .divider h1{font-size:84px;font-weight:800;letter-spacing:-3px;line-height:1.1;margin:4px 0 18px}
+  .divider .slab p{font-size:28px;opacity:.9}
+  .divider ol{list-style:none;margin-top:auto}
+  .divider li{display:flex;gap:22px;align-items:baseline;font-size:30px;font-weight:700;padding:16px 0;border-top:1px solid rgba(255,255,255,.3)}
+  .divider li i{font-style:normal;font-weight:400;opacity:.75;font-size:22px;width:28px}
+  .divider .meta{font-size:18px;opacity:.75;margin-top:14px}
+
+  /* 목록 (설명서 글 쪽) */
+  .rows{display:flex;flex-direction:column;flex:1}
+  .rowi{display:grid;grid-template-columns:90px 1fr 110px;align-items:center;gap:24px;padding:16px 8px;border-top:2px solid var(--line);flex:1}
+  .rowi:last-child{border-bottom:2px solid var(--line)}
+  .rowi .n{font-size:52px;font-weight:800}
+  .rowi h3{font-size:36px;font-weight:700;letter-spacing:-.5px;margin-bottom:4px}
+  .rowi p{font-size:23px;color:var(--mute)}
+  .rowi svg{width:100px;height:100px}
+
+  /* 비교 (✕ / ✓) */
+  .cmpwrap{display:grid;grid-template-columns:2fr 1fr;gap:22px;flex:1;min-height:0}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .side{display:flex;flex-direction:column;gap:22px}
+  .step .tag{font-size:20px;font-weight:700;margin-bottom:6px}
+  .step .tag.no{color:var(--no)}
+
+  /* 크게 보기 (30초) */
+  .feat{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;flex:1;min-height:0}
+  .step.hot{background:var(--y);border-color:var(--y)}
+  .step.hot .big{font-size:190px;font-weight:800;letter-spacing:-8px;line-height:.95;margin:auto 0 18px}
+  .step.hot .big small{font-size:80px;letter-spacing:-2px}
+  .step.hot p{color:var(--fg)}
+  .step.hot .pic{position:absolute;right:36px;top:30px;width:200px;height:200px}
+
+  /* 말하기 (낯선 사람) */
+  .say .step{justify-content:space-between}
+  .say .word{font-size:66px;font-weight:800;letter-spacing:-2.5px;line-height:1.1;margin:auto 0}
+  .say .step:first-child{background:var(--y);border-color:var(--y)}
+
+  /* 퀴즈 */
+  .quiz{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;padding-bottom:40px}
+  .quiz .slab{padding:48px;display:flex;flex-direction:column}
+  .quiz .slab .kicker{color:var(--fg);font-size:24px;font-weight:800}
+  .quiz .slab .sub{font-size:26px}
+  .quiz .slab .q{font-size:58px;font-weight:800;letter-spacing:-2px;line-height:1.25;margin-top:auto}
+  .qcol{display:flex;flex-direction:column;gap:20px;min-height:0}
+  .opts.ox{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
+  .opt{background:var(--paper);border:3px solid var(--fg);border-radius:var(--r);transition:background .15s var(--ease),opacity .2s}
+  .opt:hover{background:#F5F5F5}
+  .ox .opt{font-size:220px;font-weight:800;line-height:1;display:grid;place-items:center}
+  .opts.mc{display:grid;grid-template-columns:1fr 1fr;gap:20px;flex:1}
+  .mc .opt{display:flex;align-items:center;gap:26px;padding:16px 30px;font-size:32px;font-weight:700}
+  .mc .opt svg{flex:0 0 110px;width:110px;height:110px}
+  .opt.right{background:var(--fg);color:var(--y);border-color:var(--fg)}
+  .opt.right .ic{stroke:var(--y)}
+  .opt.wrong{border-color:var(--no);color:var(--no);animation:no .4s}
+  .opt.dim{opacity:.3}
   @keyframes no{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
-  .feedback{margin-top:20px;min-height:72px;border-radius:var(--r-card);padding:18px 28px;font-size:28px;font-weight:500;
-    visibility:hidden}
-  .feedback.show{visibility:visible}
-  .feedback.good{background:#E6F4EC;color:#006B2E}
-  .feedback.bad{background:#FDECEC;color:var(--negative)}
-  .feedback b{font-weight:700}
+  .fb{min-height:96px;border-radius:var(--r);border:2px solid var(--line);background:var(--paper);padding:18px 26px;font-size:26px;line-height:1.4;
+    display:flex;align-items:center;gap:18px;visibility:hidden}
+  .fb.show{visibility:visible}
+  .fb i{position:static;flex:0 0 50px;width:50px;height:50px;font-size:28px}
+  .fb b{font-weight:800}
 
-  /* ── 다짐 ── */
-  .pledge{display:flex;flex-direction:column;gap:12px;flex:1;list-style:none}
-  .pledge li{background:var(--layer);border:1px solid var(--frame);border-radius:var(--r-card);box-shadow:var(--shadow-100);
-    padding:12px 24px;font-size:32px;font-weight:500;display:flex;align-items:center;gap:20px}
-  .pledge .n{flex:0 0 auto;width:50px;height:50px;border-radius:50%;background:var(--accent);color:#000;font-size:26px;font-weight:700;
-    display:flex;align-items:center;justify-content:center}
-  .pledge .emoji{font-size:40px}
-  .pledge b{color:var(--action);font-weight:700}
-  .actions{display:flex;gap:18px;margin-top:22px}
-  .pillbtn{display:inline-flex;align-items:center;gap:12px;min-height:64px;padding:0 32px;border-radius:var(--pill);
-    font-size:28px;font-weight:700;border:2px solid var(--action);color:var(--text);background:transparent;white-space:nowrap}
-  .pillbtn.primary{background:var(--action);color:#fff;flex:1;justify-content:center}
+  /* 마무리 */
+  .pledge{display:grid;grid-template-columns:1fr 1.35fr;gap:40px;padding-bottom:40px}
+  .pledge .lead{display:flex;flex-direction:column;padding:12px 0 0 8px}
+  .pledge h1{font-size:112px;font-weight:800;letter-spacing:-5px;line-height:1.05;margin:4px 0 16px}
+  .pledge .lead p{font-size:28px}
+  .calls{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:auto}
+  .call{min-width:380px}
+  .call{display:flex;align-items:center;gap:20px;background:var(--fg);color:#fff;border-radius:9999px;padding:12px 32px 12px 12px;font-size:24px}
+  .call b{background:#fff;color:var(--fg);border-radius:9999px;padding:4px 22px;font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+  .bye{font-size:28px;font-weight:800;margin-top:22px}
+  .pledge .slab{padding:40px 48px;display:flex;flex-direction:column}
+  .pledge ol{list-style:none;display:flex;flex-direction:column;flex:1}
+  .pledge li{flex:1;display:flex;align-items:center;gap:26px;font-size:34px;letter-spacing:-.5px;border-top:2px solid rgba(17,17,17,.15)}
+  .pledge li:first-child{border-top:0}
+  .pledge li i{font-style:normal;font-size:44px;font-weight:800;width:40px}
+  .pledge li em{font-style:normal;font-weight:800}
+  .pledge li svg{width:64px;height:64px;margin-left:auto;flex:0 0 64px}
 </style>
 </head>
 <body>
+
+<!-- ── 선 그림 모음 (조립 설명서 스타일) ── -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="snowman" viewBox="0 0 100 100"><circle cx="50" cy="69" r="22" fill="#fff"/><circle cx="50" cy="35" r="14" fill="#fff"/><path d="M36 22h28"/><rect x="42" y="8" width="16" height="14" fill="#111"/><rect x="37" y="45" width="26" height="7" rx="3.5" fill="#FFDB00"/><rect x="53" y="48" width="7" height="16" rx="3" fill="#FFDB00"/><circle cx="45" cy="32" r="1.8" fill="#111"/><circle cx="55" cy="32" r="1.8" fill="#111"/><circle cx="50" cy="64" r="1.8" fill="#111"/><circle cx="50" cy="75" r="1.8" fill="#111"/><path d="M28 62 14 52M72 62l14-10"/></symbol>
+    <symbol id="flame" viewBox="0 0 100 100"><path d="M50 8c4 16 22 28 22 52a22 22 0 0 1-44 0c0-12 6-20 12-26 1 8 4 12 8 14-2-14 0-28 2-40z" fill="#FFDB00"/><path d="M50 58c6 6 10 10 10 16a10 10 0 0 1-20 0c0-6 4-10 10-16z" fill="#fff"/></symbol>
+    <symbol id="ice" viewBox="0 0 100 100"><g transform="rotate(-14 50 60)"><circle cx="50" cy="20" r="10" fill="#fff"/><path d="M36 76V47a14 14 0 0 1 28 0v29z" fill="#fff"/><path d="M36 50 20 40M64 50l16-6M44 76l-6 14M56 76l10 12"/></g><path d="M6 92h88"/><path d="M14 98h14M44 98h18M76 98h12" stroke-width="2.5"/><path d="M20 30q-6 8 0 16M12 26q-8 12 0 24" stroke-width="2.5"/></symbol>
+    <symbol id="soap" viewBox="0 0 100 100"><rect x="20" y="48" width="60" height="34" rx="12" fill="#FFDB00" transform="rotate(-8 50 65)"/><path d="M32 58l14-2" transform="rotate(-8 50 65)"/><circle cx="32" cy="30" r="9" fill="#fff"/><circle cx="54" cy="20" r="6" fill="#fff"/><circle cx="70" cy="34" r="10" fill="#fff"/></symbol>
+    <symbol id="phone" viewBox="0 0 100 100"><rect x="30" y="8" width="40" height="84" rx="8" fill="#fff"/><path d="M30 20h40M30 76h40"/><circle cx="50" cy="84" r="2.5" fill="#111"/><path d="M38 34h24M38 44h16M38 54h20" stroke-width="2.5"/></symbol>
+    <symbol id="distance" viewBox="0 0 100 100"><rect x="6" y="48" width="40" height="34" rx="3" fill="#fff"/><path d="M16 54v22M26 54v22M36 54v22M12 82v6M40 82v6"/><path d="M58 52l8-6h12l8 6-4 8-4-2v26H66V58l-4 2z" fill="#FFDB00"/><path d="M14 24h70M14 24l7-6M14 24l7 6M84 24l-7-6M84 24l-7 6"/></symbol>
+    <symbol id="power" viewBox="0 0 100 100"><path d="M33 28a28 28 0 1 0 34 0"/><path d="M50 14v34"/></symbol>
+    <symbol id="together" viewBox="0 0 100 100"><circle cx="32" cy="18" r="10" fill="#fff"/><path d="M19 80V46a13 13 0 0 1 26 0v34z" fill="#fff"/><path d="M27 80v12M37 80v12"/><circle cx="72" cy="44" r="8" fill="#fff"/><path d="M62 84V64a10 10 0 0 1 20 0v20z" fill="#fff"/><path d="M68 84v8M76 84v8"/><path d="M45 54q10 4 17 14"/></symbol>
+    <symbol id="plug" viewBox="0 0 100 100"><rect x="8" y="60" width="84" height="22" rx="6" fill="#fff"/><path d="M92 71h6"/><rect x="15" y="44" width="12" height="16" rx="2" fill="#111"/><rect x="33" y="44" width="12" height="16" rx="2" fill="#111"/><rect x="51" y="44" width="12" height="16" rx="2" fill="#111"/><rect x="69" y="44" width="12" height="16" rx="2" fill="#111"/><path d="M21 44V14M39 44c0-12-8-16-8-30M57 44c0-12 8-16 8-30M75 44c0-10 12-14 12-28"/></symbol>
+    <symbol id="shout" viewBox="0 0 100 100"><path d="M14 42h14l30-20v56L28 58H14z" fill="#fff"/><path d="M26 58l4 18h10l-3-18"/><path d="M68 38q8 12 0 24M78 28q16 22 0 44" /></symbol>
+    <symbol id="mouth" viewBox="0 0 100 100"><circle cx="50" cy="48" r="30" fill="#fff"/><circle cx="39" cy="38" r="2.5" fill="#111"/><circle cx="61" cy="38" r="2.5" fill="#111"/><path d="M22 54h56v6a28 26 0 0 1-56 0z" fill="#FFDB00"/><path d="M30 64h40M36 72h28" stroke-width="2.5"/></symbol>
+    <symbol id="crouch" viewBox="0 0 100 100"><path d="M8 18q8-8 16 0t16 0 16 0 16 0 16 0M14 32q8-8 16 0t16 0 16 0 16 0" stroke-width="2.5"/><circle cx="24" cy="62" r="9" fill="#fff"/><path d="M34 62q22-6 40 4v14H40q-8-4-6-18z" fill="#fff"/><path d="M48 80v10M66 80v10M34 70l-6 14"/><path d="M4 92h92"/></symbol>
+    <symbol id="call" viewBox="0 0 100 100"><path d="M28 12l12-2 8 18-8 8c4 10 12 18 22 22l8-8 18 8-2 12c-4 6-14 8-24 4C40 66 24 50 18 34c-4-10-2-18 10-22z" fill="#fff"/><path d="M62 14a24 24 0 0 1 24 24M62 26a12 12 0 0 1 12 12" stroke-width="3"/></symbol>
+    <symbol id="elevator" viewBox="0 0 100 100"><rect x="22" y="8" width="56" height="84" rx="3" fill="#fff"/><path d="M22 24h56M50 24v68"/><path d="M38 19l5-6 5 6zM52 13l5 6 5-6z" fill="#111" stroke-width="1.5"/></symbol>
+    <symbol id="stairs" viewBox="0 0 100 100"><path d="M8 90h20V72h20V54h20V36h20V18h6" /><path d="M8 90V96h86V18" stroke-width="2"/><path d="M60 22 34 48M34 48h12M34 48v-12"/></symbol>
+    <symbol id="pocket" viewBox="0 0 100 100"><circle cx="50" cy="18" r="11" fill="#fff"/><path d="M33 80V46a17 17 0 0 1 34 0v34z" fill="#FFDB00"/><path d="M43 80v12M57 80v12M33 50l10 16M67 50 57 66"/><path d="M38 66h12M50 66h12" stroke-width="5"/></symbol>
+    <symbol id="arms" viewBox="0 0 100 100"><circle cx="50" cy="18" r="11" fill="#fff"/><path d="M35 80V46a15 15 0 0 1 30 0v34z" fill="#FFDB00"/><path d="M43 80v12M57 80v12M36 50 18 66M64 50l18 16"/><circle cx="16" cy="68" r="6" fill="#111"/><circle cx="84" cy="68" r="6" fill="#111"/></symbol>
+    <symbol id="feet" viewBox="0 0 100 100"><ellipse cx="34" cy="84" rx="7" ry="10" fill="#111"/><ellipse cx="62" cy="70" rx="7" ry="10" fill="#111"/><ellipse cx="38" cy="52" rx="7" ry="10" fill="#111"/><ellipse cx="66" cy="38" rx="7" ry="10" fill="#111"/><ellipse cx="42" cy="20" rx="7" ry="10" fill="#111"/><path d="M84 18v70M84 18l-6 8M84 18l6 8" stroke-width="2.5"/></symbol>
+    <symbol id="shoe" viewBox="0 0 100 100"><path d="M10 62c0-12 4-24 10-32h20c2 10 10 16 22 18 12 2 28 6 28 14v8H10z" fill="#fff"/><path d="M10 70l4 9 4-9 4 9 4-9 4 9 4-9 4 9 4-9 4 9 4-9 4 9 4-9 4 9 4-9 4 9 4-9 4 9 4-9 4 9"/><path d="M40 30l-6 8M46 36l-6 8M54 42l-4 6"/></symbol>
+    <symbol id="eye" viewBox="0 0 100 100"><path d="M8 50q42-38 84 0-42 38-84 0z" fill="#fff"/><circle cx="50" cy="50" r="13" fill="#111"/><circle cx="55" cy="45" r="3.5" fill="#fff" stroke="none"/></symbol>
+    <symbol id="light" viewBox="0 0 100 100"><rect x="30" y="6" width="40" height="88" rx="8" fill="#fff"/><circle cx="50" cy="24" r="10" fill="#111"/><circle cx="50" cy="50" r="10" fill="#fff"/><circle cx="50" cy="76" r="10" fill="#fff"/></symbol>
+    <symbol id="jacket" viewBox="0 0 100 100"><path d="M30 14l12-6h16l12 6 18 20-10 10-8-8v54H30V36l-8 8-10-10z" fill="#FFDB00"/><path d="M50 12v78"/><path d="M30 62h40" stroke="#fff" stroke-width="7"/><path d="M30 58h40M30 66h40" stroke-width="2"/></symbol>
+    <symbol id="crack" viewBox="0 0 100 100"><ellipse cx="50" cy="62" rx="42" ry="22" fill="#fff"/><path d="M22 58l12 6 6-10 12 12 8-8 12 6M52 66l-4 12"/><path d="M8 62q4 10 0 20M92 62q-4 10 0 20" stroke-width="2.5"/></symbol>
+    <symbol id="sled" viewBox="0 0 100 100"><path d="M20 46h54l8-10"/><path d="M10 72h66c10 0 14-6 14-14"/><path d="M30 46v26M62 46v26"/><path d="M10 72c-6-6-2-16 8-18"/><path d="M6 88q20-8 44 0t44 0" stroke-width="2.5"/></symbol>
+    <symbol id="cough" viewBox="0 0 100 100"><circle cx="40" cy="42" r="26" fill="#fff"/><circle cx="32" cy="34" r="2.5" fill="#111"/><path d="M94 92V66c0-10-8-16-16-16H44a8 8 0 0 0 0 16h28v26z" fill="#FFDB00"/></symbol>
+    <symbol id="shot" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)"><rect x="38" y="22" width="24" height="46" rx="3" fill="#fff"/><path d="M38 34h10M38 44h10M38 54h10M50 22V8M40 8h20M50 74v20"/><rect x="44" y="68" width="12" height="6" fill="#111"/></g></symbol>
+    <symbol id="home" viewBox="0 0 100 100"><path d="M24 44v44h52V44" fill="#fff"/><path d="M12 50 50 16l38 34"/><rect x="42" y="64" width="16" height="24" fill="#FFDB00"/></symbol>
+    <symbol id="hat" viewBox="0 0 100 100"><path d="M22 54a28 28 0 0 1 56 0z" fill="#FFDB00"/><rect x="18" y="52" width="64" height="14" rx="4" fill="#fff"/><circle cx="50" cy="20" r="7" fill="#fff"/><rect x="24" y="76" width="52" height="12" rx="6" fill="#111"/><rect x="58" y="80" width="10" height="16" rx="3" fill="#111"/></symbol>
+    <symbol id="thermo" viewBox="0 0 100 100"><path d="M34 14a8 8 0 0 1 16 0v48a16 16 0 1 1-16 0z" fill="#fff"/><circle cx="42" cy="74" r="8" fill="#111"/><path d="M42 72V60" stroke-width="6"/><path d="M76 22v24M64 34h24M68 26l16 16M84 26 68 42" stroke-width="3"/></symbol>
+    <symbol id="shiver" viewBox="0 0 100 100"><circle cx="50" cy="20" r="11" fill="#fff"/><path d="M35 80V48a15 15 0 0 1 30 0v32z" fill="#fff"/><path d="M43 80v12M57 80v12"/><path d="M22 40l-7 5 7 5-7 5 7 5M78 40l7 5-7 5 7 5-7 5" stroke-width="3"/></symbol>
+    <symbol id="sleep" viewBox="0 0 100 100"><path d="M56 12a36 36 0 1 0 30 56A30 30 0 0 1 56 12z" fill="#FFDB00"/><path d="M66 18h14L66 34h14" stroke-width="3"/></symbol>
+    <symbol id="clock" viewBox="0 0 100 100"><circle cx="50" cy="54" r="36" fill="#fff"/><path d="M50 54V32M50 54l14 8"/><path d="M18 22l10-8M82 22l-10-8"/><circle cx="50" cy="54" r="3" fill="#111"/></symbol>
+    <symbol id="lock" viewBox="0 0 100 100"><path d="M34 46V32a16 16 0 0 1 32 0v14"/><rect x="22" y="46" width="56" height="44" rx="6" fill="#FFDB00"/><circle cx="50" cy="63" r="5" fill="#111"/><path d="M50 67v10"/></symbol>
+    <symbol id="chat" viewBox="0 0 100 100"><path d="M10 18h80v50H42L24 84V68H10z" fill="#fff"/><path d="M50 56c-10-6-16-12-16-18a7 7 0 0 1 16-2 7 7 0 0 1 16 2c0 6-6 12-16 18z" fill="#FFDB00"/></symbol>
+    <symbol id="link" viewBox="0 0 100 100"><g transform="rotate(-35 50 50)"><rect x="10" y="38" width="44" height="24" rx="12"/><rect x="46" y="38" width="44" height="24" rx="12"/></g></symbol>
+    <symbol id="run" viewBox="0 0 100 100"><g transform="rotate(16 50 55)"><circle cx="54" cy="20" r="10" fill="#fff"/><path d="M40 74V46a14 14 0 0 1 28 0v28z" fill="#fff"/><path d="M48 74l-12 16M60 74l12 14M40 50l-12 10M68 50l12-10"/></g><path d="M4 40h16M2 54h14M8 68h12" stroke-width="3"/></symbol>
+    <symbol id="friends" viewBox="0 0 100 100"><circle cx="30" cy="32" r="9" fill="#fff"/><path d="M18 84V58a12 12 0 0 1 24 0v26z" fill="#fff"/><circle cx="70" cy="32" r="9" fill="#fff"/><path d="M58 84V58a12 12 0 0 1 24 0v26z" fill="#FFDB00"/><path d="M42 62h16"/></symbol>
+    <symbol id="stop" viewBox="0 0 100 100"><path d="M34 8h32l24 24v32L66 88H34L10 64V32z" fill="#FFDB00"/><path d="M36 48h28" stroke-width="7"/></symbol>
+  </defs>
+</svg>
+
 <div id="stage">
-  <div id="banner"><span class="emoji">❄️</span>방학 동안 모두 건강하고 안전하게! 겨울방학 안전교육</div>
-  <nav id="nav">
-    <div class="brand"><span class="emoji">⛄</span>겨울 안전교실</div>
-    <ul>
-      <li data-t="0">처음</li>
-      <li data-t="1">생활·화재</li>
-      <li data-t="2">빙판길·교통</li>
-      <li data-t="3">건강</li>
-      <li data-t="4">사이버·개인</li>
-    </ul>
-    <div id="page"></div>
-  </nav>
-  <canvas id="snow"></canvas>
 
-  <!-- 1 표지 -->
-  <section class="slide cover" data-t="0" data-snow>
-    <div class="hero pop">
-      <div class="copy">
-        <span class="kick">초등학교 전학년 · 겨울방학 안전교육</span>
-        <h1>즐겁고 <span>안전한</span><br>겨울방학!</h1>
-        <p>방학 동안 꼭 지켜야 할<br>4가지 안전 약속을 알아봐요</p>
-        <span class="cta accent">함께 알아봐요 →</span>
+  <!-- 상단 바 -->
+  <header id="top">
+    <div class="brand"><span class="tile"><svg class="ic"><use href="#snowman"/></svg></span>겨울방학 안전 설명서</div>
+    <nav>
+      <button class="tab nav-click" data-go="0" data-t="0" data-label="처음"><span>처음</span></button>
+      <button class="tab nav-click" data-go="2" data-t="1" data-label="1 생활·화재"><span>1 생활·화재</span></button>
+      <button class="tab nav-click" data-go="6" data-t="2" data-label="2 빙판길·교통"><span>2 빙판길·교통</span></button>
+      <button class="tab nav-click" data-go="10" data-t="3" data-label="3 건강"><span>3 건강</span></button>
+      <button class="tab nav-click" data-go="13" data-t="4" data-label="4 사이버·개인"><span>4 사이버·개인</span></button>
+      <button class="tab nav-click" data-go="17" data-t="5" data-label="약속"><span>약속</span></button>
+    </nav>
+    <button class="pill sec nav-click" id="fsBtn">전체화면</button>
+  </header>
+
+  <main id="main">
+
+    <!-- 1 표지 -->
+    <section class="slide cover" data-t="0">
+      <div class="lead">
+        <div class="kicker">겨울 안전교실 · 초등학교 전학년</div>
+        <h1>즐겁고 안전한<br>겨울방학</h1>
+        <p class="desc">방학 동안 꼭 지켜야 할 4가지 안전 약속을<br>설명서처럼 하나씩 따라 해 봐요.</p>
+        <p class="meta">18쪽 · 약 20분 · 퀴즈 3개</p>
+        <button class="pill pri nav-click" data-go="1">시작하기 →</button>
       </div>
-      <div class="art emoji">⛄</div>
-    </div>
-  </section>
+      <div class="slab">
+        <svg class="ic" style="stroke-width:2.6"><use href="#snowman"/></svg>
+        <div class="cap"><span>안전 약속 4가지</span><span>2026 겨울</span></div>
+      </div>
+    </section>
 
-  <!-- 2 목차 -->
-  <section class="slide" data-t="0">
-    <div class="head"><h2><span class="emoji">📋</span>오늘 배울 4가지 약속</h2></div>
-    <div class="grid g4">
-      <div class="card fire pop"><div class="plinth"><span class="num">1</span><span class="emoji">🔥</span></div>
-        <div class="body"><h3>생활·화재</h3><p>불조심,<br>난방기구 조심</p></div></div>
-      <div class="card road pop"><div class="plinth"><span class="num">2</span><span class="emoji">🚸</span></div>
-        <div class="body"><h3>빙판길·교통</h3><p>미끄럼 조심,<br>차 조심</p></div></div>
-      <div class="card health pop"><div class="plinth"><span class="num">3</span><span class="emoji">🧼</span></div>
-        <div class="body"><h3>건강</h3><p>감기 예방,<br>추위 조심</p></div></div>
-      <div class="card cyber pop"><div class="plinth"><span class="num">4</span><span class="emoji">📱</span></div>
-        <div class="body"><h3>사이버·개인</h3><p>스마트폰 약속,<br>낯선 사람 조심</p></div></div>
-    </div>
-  </section>
+    <!-- 2 목차 -->
+    <section class="slide" data-t="0">
+      <div><div class="kicker">이 설명서에 들어 있는 것</div><h2>오늘 배울 4가지 약속</h2></div>
+      <div class="parts">
+        <button class="part nav-click" data-go="2"><div class="top"><b>약속 1</b><span>4쪽</span></div><div class="fig"><svg class="ic"><use href="#flame"/></svg></div><h3>생활·화재</h3><p>불조심,<br>난방기구 조심</p></button>
+        <button class="part nav-click" data-go="6"><div class="top"><b>약속 2</b><span>4쪽</span></div><div class="fig"><svg class="ic"><use href="#ice"/></svg></div><h3>빙판길·교통</h3><p>미끄럼 조심,<br>차 조심</p></button>
+        <button class="part nav-click" data-go="10"><div class="top"><b>약속 3</b><span>3쪽</span></div><div class="fig"><svg class="ic"><use href="#soap"/></svg></div><h3>건강</h3><p>감기 예방,<br>추위 조심</p></button>
+        <button class="part nav-click" data-go="13"><div class="top"><b>약속 4</b><span>4쪽</span></div><div class="fig"><svg class="ic"><use href="#phone"/></svg></div><h3>사이버·개인</h3><p>스마트폰 약속,<br>낯선 사람 조심</p></button>
+      </div>
+    </section>
 
-  <!-- 3 주제 1 -->
-  <section class="slide fire" data-t="1" data-snow>
-    <div class="hero pop">
-      <div class="copy">
-        <span class="kick">약속 1</span>
+    <!-- 3 주제 1 -->
+    <section class="slide divider" data-t="1">
+      <div class="num"><b>1</b><svg class="ic" style="stroke-width:2.6"><use href="#flame"/></svg></div>
+      <div class="slab">
+        <div class="kicker">약속 1</div>
         <h1>생활·화재 안전</h1>
-        <p>겨울은 불이 가장 많이 나는 계절이에요.<br>난방기구를 조심해요!</p>
-        <span class="cta primary">알아보기 →</span>
+        <p>겨울은 불이 가장 많이 나는 계절이에요.</p>
+        <ol><li><i>1</i>난방기구 안전하게 쓰기</li><li><i>2</i>불이 나면 이렇게!</li></ol>
+        <div class="meta">3쪽 · 퀴즈 1개</div>
       </div>
-      <div class="art emoji">🔥</div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 4 난방기구 -->
-  <section class="slide fire" data-t="1">
-    <div class="head"><span class="badge">생활·화재</span><h2><span class="emoji">🔌</span>난방기구 안전하게 쓰기</h2></div>
-    <div class="grid g3">
-      <div class="card pop"><div class="plinth"><span class="emoji">🧸</span></div>
-        <div class="body"><h3>가까이 두지 않기</h3><p>난로 옆에 옷, 이불,<br>인형을 두지 않아요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="emoji">🔴</span></div>
-        <div class="body"><h3>쓰고 나면 끄기</h3><p>나갈 때·잘 때 전기장판과<br>난로를 꺼요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="emoji">🙅</span></div>
-        <div class="body"><h3>혼자 만지지 않기</h3><p>가스레인지·난로는<br>어른과 함께 써요</p></div></div>
-    </div>
-    <div class="note pop"><span class="emoji">🐙</span>콘센트 하나에 플러그를 <b>여러 개 꽂지 않아요!</b> (문어발 금지)</div>
-  </section>
+    <!-- 4 난방기구 -->
+    <section class="slide" data-t="1">
+      <div><div class="kicker">생활·화재 안전</div><h2>난방기구 안전하게 쓰기</h2></div>
+      <div class="steps c3">
+        <div class="step"><span class="n">1</span><div class="fig"><div class="pic"><svg class="ic"><use href="#distance"/></svg></div></div><h3>가까이 두지 않기</h3><p>난로 옆에 옷, 이불,<br>인형을 두지 않아요</p></div>
+        <div class="step"><span class="n">2</span><div class="fig"><div class="pic"><svg class="ic"><use href="#power"/></svg></div></div><h3>쓰고 나면 끄기</h3><p>나갈 때·잘 때 전기장판과<br>난로를 꺼요</p></div>
+        <div class="step"><span class="n">3</span><div class="fig"><div class="pic"><svg class="ic"><use href="#together"/></svg></div></div><h3>혼자 만지지 않기</h3><p>가스레인지·난로는<br>어른과 함께 써요</p></div>
+      </div>
+      <div class="note"><div class="pic"><svg class="ic"><use href="#plug"/></svg><i class="mk no" style="width:30px;height:30px;font-size:18px;top:-8px;right:-12px">✕</i></div><span>콘센트 하나에 플러그를 <b>여러 개 꽂지 않아요!</b> (문어발 금지)</span></div>
+    </section>
 
-  <!-- 5 불이 나면 -->
-  <section class="slide fire" data-t="1">
-    <div class="head"><span class="badge">생활·화재</span><h2><span class="emoji">🚨</span>불이 나면 이렇게!</h2></div>
-    <div class="grid g4">
-      <div class="card pop"><div class="plinth"><span class="num">1</span><span class="emoji">📢</span></div>
-        <div class="body"><h3>"불이야!"</h3><p>큰 소리로 외쳐서 알려요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="num">2</span><span class="emoji">😷</span></div>
-        <div class="body"><h3>코·입 막기</h3><p>젖은 수건이나 옷소매로 막아요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="num">3</span><span class="emoji">🧎</span></div>
-        <div class="body"><h3>낮은 자세</h3><p>몸을 낮추고 <b>계단</b>으로 나가요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="num">4</span><span class="emoji">☎️</span></div>
-        <div class="body"><h3>119 신고</h3><p>밖으로 나간 뒤 119에 전화해요</p></div></div>
-    </div>
-    <div class="note pop"><span class="emoji">⚠️</span>불이 났을 때 <b>엘리베이터는 절대 타지 않아요!</b></div>
-  </section>
+    <!-- 5 불이 나면 -->
+    <section class="slide" data-t="1">
+      <div><div class="kicker">생활·화재 안전</div><h2>불이 나면 이렇게!</h2></div>
+      <div class="steps c4 flow">
+        <div class="step"><span class="n">1</span><div class="fig"><div class="pic"><svg class="ic"><use href="#shout"/></svg></div></div><h3>"불이야!"</h3><p>큰 소리로 외쳐서 알려요</p></div>
+        <div class="step"><span class="n">2</span><div class="fig"><div class="pic"><svg class="ic"><use href="#mouth"/></svg></div></div><h3>코·입 막기</h3><p>젖은 수건이나 옷소매로 막아요</p></div>
+        <div class="step"><span class="n">3</span><div class="fig"><div class="pic"><svg class="ic"><use href="#crouch"/></svg></div></div><h3>낮은 자세</h3><p>몸을 낮추고 <b>계단</b>으로 나가요</p></div>
+        <div class="step"><span class="n">4</span><div class="fig"><div class="pic"><svg class="ic"><use href="#call"/></svg></div></div><h3>119 신고</h3><p>밖으로 나간 뒤 119에 전화해요</p></div>
+      </div>
+      <div class="note"><span class="bang">!</span><span>불이 났을 때 <b>엘리베이터는 절대 타지 않아요!</b></span>
+        <span class="vs"><span class="pic"><svg class="ic"><use href="#elevator"/></svg><i class="mk no">✕</i></span><span class="pic"><svg class="ic"><use href="#stairs"/></svg><i class="mk ok">✓</i></span></span></div>
+    </section>
 
-  <!-- 6 퀴즈 1 -->
-  <section class="slide quiz fire" data-t="1">
-    <div class="head"><span class="badge">퀴즈 ①</span><h2><span class="emoji">🤔</span>O일까요, X일까요?</h2></div>
-    <div class="q pop"><span class="qmark">Q</span><span>불이 나면 엘리베이터를 타고 빨리 내려간다.</span></div>
-    <div class="opts ox" data-good="<b>정답!</b> 엘리베이터는 멈추거나 연기가 들어올 수 있어요. 계단으로 대피해요." data-bad="<b>땡!</b> 엘리베이터는 위험해요. 몸을 낮추고 계단으로 가요.">
-      <button class="opt o">O</button>
-      <button class="opt x" data-correct>X</button>
-    </div>
-    <div class="feedback"></div>
-  </section>
+    <!-- 6 퀴즈 1 -->
+    <section class="slide quiz" data-t="1">
+      <div class="slab">
+        <div class="kicker">퀴즈 ①</div>
+        <div class="sub">O일까요, X일까요?</div>
+        <div class="q">불이 나면 엘리베이터를 타고 빨리 내려간다.</div>
+      </div>
+      <div class="qcol">
+        <div class="opts ox" data-good="<b>정답!</b> 엘리베이터는 멈추거나 연기가 들어올 수 있어요. 계단으로 대피해요." data-bad="<b>땡!</b> 엘리베이터는 위험해요. 몸을 낮추고 계단으로 가요.">
+          <button class="opt">O</button>
+          <button class="opt" data-correct>X</button>
+        </div>
+        <div class="fb"></div>
+      </div>
+    </section>
 
-  <!-- 7 주제 2 -->
-  <section class="slide road" data-t="2" data-snow>
-    <div class="hero pop">
-      <div class="copy">
-        <span class="kick">약속 2</span>
+    <!-- 7 주제 2 -->
+    <section class="slide divider" data-t="2">
+      <div class="num"><b>2</b><svg class="ic" style="stroke-width:2.6"><use href="#ice"/></svg></div>
+      <div class="slab">
+        <div class="kicker">약속 2</div>
         <h1>빙판길·교통 안전</h1>
-        <p>눈과 얼음 위에서는<br>펭귄처럼 조심조심!</p>
-        <span class="cta accent">알아보기 →</span>
+        <p>눈과 얼음 위에서는 펭귄처럼 조심조심!</p>
+        <ol><li><i>1</i>빙판길 걷는 방법</li><li><i>2</i>눈 오는 날 교통 안전</li></ol>
+        <div class="meta">3쪽 · 퀴즈 1개</div>
       </div>
-      <div class="art emoji">🐧</div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 8 빙판길 -->
-  <section class="slide road" data-t="2">
-    <div class="head"><span class="badge">빙판길·교통</span><h2><span class="emoji">🧊</span>빙판길 걷는 방법</h2></div>
-    <div class="grid g3">
-      <div class="card pop"><div class="plinth"><span class="emoji">🧤</span></div>
-        <div class="body"><h3>손 빼고 걷기</h3><p>주머니에 손을 넣지 말고<br>장갑을 껴요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="emoji">🐧</span></div>
-        <div class="body"><h3>펭귄 걸음</h3><p>보폭을 좁게,<br>천천히 걸어요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="emoji">👟</span></div>
-        <div class="body"><h3>미끄럽지 않은 신발</h3><p>바닥이 울퉁불퉁한<br>신발을 신어요</p></div></div>
-    </div>
-    <div class="note pop"><span class="emoji">👀</span>걸으면서 <b>스마트폰 보지 않기!</b> 앞을 보고 걸어요</div>
-  </section>
+    <!-- 8 빙판길 -->
+    <section class="slide" data-t="2">
+      <div><div class="kicker">빙판길·교통 안전</div><h2>빙판길 걷는 방법</h2></div>
+      <div class="cmpwrap">
+        <div class="cmp">
+          <div class="step"><div class="tag no">이렇게 하면 위험해요</div><div class="fig"><div class="pic"><svg class="ic"><use href="#pocket"/></svg><i class="mk no">✕</i></div></div><h3>주머니에 손 넣기</h3><p>넘어질 때 손으로<br>몸을 지킬 수 없어요</p></div>
+          <div class="step"><div class="tag">이렇게 걸어요</div><div class="fig"><div class="pic"><svg class="ic"><use href="#arms"/></svg><i class="mk ok">✓</i></div></div><h3>손 빼고 걷기</h3><p>주머니에 손을 넣지 말고<br><b>장갑을 껴요</b></p></div>
+        </div>
+        <div class="side">
+          <div class="step row" style="flex:1"><div class="pic"><svg class="ic"><use href="#feet"/></svg></div><div><h3>펭귄 걸음</h3><p>보폭을 좁게,<br>천천히 걸어요</p></div></div>
+          <div class="step row" style="flex:1"><div class="pic"><svg class="ic"><use href="#shoe"/></svg></div><div><h3>안 미끄러운 신발</h3><p>바닥이 울퉁불퉁한<br>신발을 신어요</p></div></div>
+        </div>
+      </div>
+      <div class="note"><div class="pic"><svg class="ic"><use href="#eye"/></svg></div><span>걸으면서 <b>스마트폰 보지 않기!</b> 앞을 보고 걸어요</span></div>
+    </section>
 
-  <!-- 9 눈길 교통 -->
-  <section class="slide road" data-t="2">
-    <div class="head"><span class="badge">빙판길·교통</span><h2><span class="emoji">🚗</span>눈 오는 날 교통 안전</h2></div>
-    <div class="grid g2">
-      <div class="card row pop"><div class="plinth"><span class="emoji">🚦</span></div>
-        <div class="body"><h3>멈추고, 살피고, 건너기</h3><p>눈길에서는 차가 바로 못 멈춰요</p></div></div>
-      <div class="card row pop"><div class="plinth"><span class="emoji">🧥</span></div>
-        <div class="body"><h3>밝은 색 옷 입기</h3><p>운전하는 사람이 나를 잘 볼 수 있어요</p></div></div>
-      <div class="card row pop"><div class="plinth"><span class="emoji">⛔</span></div>
-        <div class="body"><h3>얼음판에 올라가지 않기</h3><p>강·저수지 얼음은 깨질 수 있어요</p></div></div>
-      <div class="card row pop"><div class="plinth"><span class="emoji">🛷</span></div>
-        <div class="body"><h3>눈썰매는 안전한 곳에서</h3><p>찻길·비탈길에서는 타지 않아요</p></div></div>
-    </div>
-  </section>
+    <!-- 9 눈길 교통 -->
+    <section class="slide" data-t="2">
+      <div><div class="kicker">빙판길·교통 안전</div><h2>눈 오는 날 교통 안전</h2></div>
+      <div class="rows">
+        <div class="rowi"><span class="n">1</span><div><h3>멈추고, 살피고, 건너기</h3><p>눈길에서는 차가 바로 못 멈춰요</p></div><svg class="ic"><use href="#light"/></svg></div>
+        <div class="rowi"><span class="n">2</span><div><h3>밝은 색 옷 입기</h3><p>운전하는 사람이 나를 잘 볼 수 있어요</p></div><svg class="ic"><use href="#jacket"/></svg></div>
+        <div class="rowi"><span class="n">3</span><div><h3>얼음판에 올라가지 않기</h3><p>강·저수지 얼음은 깨질 수 있어요</p></div><svg class="ic"><use href="#crack"/></svg></div>
+        <div class="rowi"><span class="n">4</span><div><h3>눈썰매는 안전한 곳에서</h3><p>찻길·비탈길에서는 타지 않아요</p></div><svg class="ic"><use href="#sled"/></svg></div>
+      </div>
+    </section>
 
-  <!-- 10 퀴즈 2 -->
-  <section class="slide quiz road" data-t="2">
-    <div class="head"><span class="badge">퀴즈 ②</span><h2><span class="emoji">🤔</span>골라 보세요!</h2></div>
-    <div class="q pop"><span class="qmark">Q</span><span>빙판길에서 올바르게 걷는 방법은?</span></div>
-    <div class="opts mc" data-good="<b>정답!</b> 손은 주머니에서 빼고, 펭귄처럼 천천히 걸어요." data-bad="<b>다시 생각해 봐요!</b> 빙판길에서는 손을 빼고 천천히 걸어야 해요.">
-      <button class="opt"><span class="pl emoji">🏃</span><span class="tx">① 늦지 않게 뛰어간다</span></button>
-      <button class="opt"><span class="pl emoji">🧥</span><span class="tx">② 추우니까 손을 주머니에 넣는다</span></button>
-      <button class="opt" data-correct><span class="pl emoji">🐧</span><span class="tx">③ 손을 빼고 천천히 걷는다</span></button>
-      <button class="opt"><span class="pl emoji">📱</span><span class="tx">④ 스마트폰을 보며 걷는다</span></button>
-    </div>
-    <div class="feedback"></div>
-  </section>
+    <!-- 10 퀴즈 2 -->
+    <section class="slide" data-t="2">
+      <div><div class="kicker">퀴즈 ② · 골라 보세요!</div><h2>빙판길에서 올바르게 걷는 방법은?</h2></div>
+      <div class="opts mc" data-good="<b>정답!</b> 손은 주머니에서 빼고, 펭귄처럼 천천히 걸어요." data-bad="<b>다시 생각해 봐요!</b> 빙판길에서는 손을 빼고 천천히 걸어야 해요.">
+        <button class="opt"><svg class="ic"><use href="#run"/></svg>① 늦지 않게 뛰어간다</button>
+        <button class="opt"><svg class="ic"><use href="#pocket"/></svg>② 추우니까 손을 주머니에 넣는다</button>
+        <button class="opt" data-correct><svg class="ic"><use href="#arms"/></svg>③ 손을 빼고 천천히 걷는다</button>
+        <button class="opt"><svg class="ic"><use href="#phone"/></svg>④ 스마트폰을 보며 걷는다</button>
+      </div>
+      <div class="fb"></div>
+    </section>
 
-  <!-- 11 주제 3 -->
-  <section class="slide health" data-t="3" data-snow>
-    <div class="hero pop">
-      <div class="copy">
-        <span class="kick">약속 3</span>
+    <!-- 11 주제 3 -->
+    <section class="slide divider" data-t="3">
+      <div class="num"><b>3</b><svg class="ic" style="stroke-width:2.6"><use href="#soap"/></svg></div>
+      <div class="slab">
+        <div class="kicker">약속 3</div>
         <h1>건강·감염병 예방</h1>
-        <p>감기와 독감을 이기는<br>튼튼한 겨울을 보내요</p>
-        <span class="cta accent">알아보기 →</span>
+        <p>감기와 독감을 이기는 튼튼한 겨울을 보내요.</p>
+        <ol><li><i>1</i>감염병 예방 약속</li><li><i>2</i>추위로부터 몸 지키기</li></ol>
+        <div class="meta">2쪽</div>
       </div>
-      <div class="art emoji">🧼</div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 12 감염병 -->
-  <section class="slide health" data-t="3">
-    <div class="head"><span class="badge">건강</span><h2><span class="emoji">🦠</span>감염병 예방 약속</h2></div>
-    <div class="grid g3">
-      <div class="card pop"><div class="plinth"><span class="emoji">🧼</span></div>
-        <div class="body"><h3>손 씻기</h3><p>비누로 <b>30초</b> 동안<br>손가락 사이까지 꼼꼼히</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="emoji">💪</span></div>
-        <div class="body"><h3>기침 예절</h3><p>기침할 때는<br>옷소매로 입을 가려요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="emoji">💉</span></div>
-        <div class="body"><h3>예방접종</h3><p>독감 예방주사를<br>맞아요</p></div></div>
-    </div>
-    <div class="note pop"><span class="emoji">🏥</span>열이 나고 아프면 <b>집에서 쉬고</b> 병원에 가요</div>
-  </section>
+    <!-- 12 감염병 -->
+    <section class="slide" data-t="3">
+      <div><div class="kicker">건강·감염병 예방</div><h2>감염병 예방 약속</h2></div>
+      <div class="feat">
+        <div class="step hot"><span class="n">1</span><div class="pic"><svg class="ic"><use href="#soap"/></svg></div><div class="big">30<small>초</small></div><h3>손 씻기</h3><p>비누로 <b>30초</b> 동안 손가락 사이까지 꼼꼼히</p></div>
+        <div class="side">
+          <div class="step row" style="flex:1"><div class="pic"><svg class="ic"><use href="#cough"/></svg></div><div><h3>2 기침 예절</h3><p>기침할 때는<br>옷소매로 입을 가려요</p></div></div>
+          <div class="step row" style="flex:1"><div class="pic"><svg class="ic"><use href="#shot"/></svg></div><div><h3>3 예방접종</h3><p>독감 예방주사를<br>맞아요</p></div></div>
+        </div>
+      </div>
+      <div class="note"><div class="pic"><svg class="ic"><use href="#home"/></svg></div><span>열이 나고 아프면 <b>집에서 쉬고</b> 병원에 가요</span></div>
+    </section>
 
-  <!-- 13 추위 -->
-  <section class="slide health" data-t="3">
-    <div class="head"><span class="badge">건강</span><h2><span class="emoji">🥶</span>추위로부터 몸 지키기</h2></div>
-    <div class="grid g2">
-      <div class="card row pop"><div class="plinth"><span class="emoji">🧣</span></div>
-        <div class="body"><h3>옷을 겹쳐 입기</h3><p>모자, 목도리, 장갑을 챙겨요</p></div></div>
-      <div class="card row pop"><div class="plinth"><span class="emoji">🖐️</span></div>
-        <div class="body"><h3>동상 조심</h3><p>손발이 하얗고 따끔하면 따뜻한 곳으로!</p></div></div>
-      <div class="card row pop"><div class="plinth"><span class="emoji">🥶</span></div>
-        <div class="body"><h3>저체온증 조심</h3><p>몸이 덜덜 떨리면 바로 어른께 말해요</p></div></div>
-      <div class="card row pop"><div class="plinth"><span class="emoji">😴</span></div>
-        <div class="body"><h3>규칙적인 생활</h3><p>일찍 자고, 골고루 먹고, 운동해요</p></div></div>
-    </div>
-  </section>
+    <!-- 13 추위 -->
+    <section class="slide" data-t="3">
+      <div><div class="kicker">건강·감염병 예방</div><h2>추위로부터 몸 지키기</h2></div>
+      <div class="rows">
+        <div class="rowi"><span class="n">1</span><div><h3>옷을 겹쳐 입기</h3><p>모자, 목도리, 장갑을 챙겨요</p></div><svg class="ic"><use href="#hat"/></svg></div>
+        <div class="rowi"><span class="n">2</span><div><h3>동상 조심</h3><p>손발이 하얗고 따끔하면 따뜻한 곳으로!</p></div><svg class="ic"><use href="#thermo"/></svg></div>
+        <div class="rowi"><span class="n">3</span><div><h3>저체온증 조심</h3><p>몸이 덜덜 떨리면 바로 어른께 말해요</p></div><svg class="ic"><use href="#shiver"/></svg></div>
+        <div class="rowi"><span class="n">4</span><div><h3>규칙적인 생활</h3><p>일찍 자고, 골고루 먹고, 운동해요</p></div><svg class="ic"><use href="#sleep"/></svg></div>
+      </div>
+    </section>
 
-  <!-- 14 주제 4 -->
-  <section class="slide cyber" data-t="4" data-snow>
-    <div class="hero pop">
-      <div class="copy">
-        <span class="kick">약속 4</span>
+    <!-- 14 주제 4 -->
+    <section class="slide divider" data-t="4">
+      <div class="num"><b>4</b><svg class="ic" style="stroke-width:2.6"><use href="#phone"/></svg></div>
+      <div class="slab">
+        <div class="kicker">약속 4</div>
         <h1>사이버·개인 안전</h1>
-        <p>온라인에서도, 밖에서도<br>나를 지켜요</p>
-        <span class="cta primary">알아보기 →</span>
+        <p>온라인에서도, 밖에서도 나를 지켜요.</p>
+        <ol><li><i>1</i>스마트폰·게임 약속</li><li><i>2</i>낯선 사람이 다가오면?</li></ol>
+        <div class="meta">3쪽 · 퀴즈 1개</div>
       </div>
-      <div class="art emoji">📱</div>
-    </div>
-  </section>
+    </section>
 
-  <!-- 15 스마트폰 -->
-  <section class="slide cyber" data-t="4">
-    <div class="head"><span class="badge">사이버</span><h2><span class="emoji">🎮</span>스마트폰·게임 약속</h2></div>
-    <div class="grid g3">
-      <div class="card pop"><div class="plinth"><span class="emoji">⏰</span></div>
-        <div class="body"><h3>시간 정하기</h3><p>가족과 정한 시간만큼만<br>사용해요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="emoji">🔒</span></div>
-        <div class="body"><h3>개인정보 지키기</h3><p>이름, 주소, 학교, 사진을<br>알려주지 않아요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="emoji">💬</span></div>
-        <div class="body"><h3>고운 말 쓰기</h3><p>나쁜 말은 사이버 폭력!<br>당하면 어른께 알려요</p></div></div>
-    </div>
-    <div class="note pop"><span class="emoji">🔗</span>모르는 링크는 <b>누르지 않아요!</b></div>
-  </section>
+    <!-- 15 스마트폰 -->
+    <section class="slide" data-t="4">
+      <div><div class="kicker">사이버·개인 안전</div><h2>스마트폰·게임 약속</h2></div>
+      <div class="steps c3">
+        <div class="step"><span class="n">1</span><div class="fig"><div class="pic"><svg class="ic"><use href="#clock"/></svg></div></div><h3>시간 정하기</h3><p>가족과 정한 시간만큼만<br>사용해요</p></div>
+        <div class="step"><span class="n">2</span><div class="fig"><div class="pic"><svg class="ic"><use href="#lock"/></svg></div></div><h3>개인정보 지키기</h3><p>이름, 주소, 학교, 사진을<br>알려주지 않아요</p></div>
+        <div class="step"><span class="n">3</span><div class="fig"><div class="pic"><svg class="ic"><use href="#chat"/></svg></div></div><h3>고운 말 쓰기</h3><p>나쁜 말은 사이버 폭력!<br>당하면 어른께 알려요</p></div>
+      </div>
+      <div class="note"><div class="pic"><svg class="ic"><use href="#link"/></svg><i class="mk no" style="width:30px;height:30px;font-size:18px;top:-8px;right:-12px">✕</i></div><span>모르는 링크는 <b>누르지 않아요!</b></span></div>
+    </section>
 
-  <!-- 16 낯선 사람 -->
-  <section class="slide cyber" data-t="4">
-    <div class="head"><span class="badge">개인 안전</span><h2><span class="emoji">🙋</span>낯선 사람이 다가오면?</h2></div>
-    <div class="grid g3">
-      <div class="card pop"><div class="plinth"><span class="num">1</span><span class="emoji">✋</span></div>
-        <div class="body"><h3>"안 돼요!"</h3><p>따라가지 않아요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="num">2</span><span class="emoji">🙅</span></div>
-        <div class="body"><h3>"싫어요!"</h3><p>큰 소리로 말해요</p></div></div>
-      <div class="card pop"><div class="plinth"><span class="num">3</span><span class="emoji">📣</span></div>
-        <div class="body"><h3>"도와주세요!"</h3><p>주변 어른께 도움을 청해요</p></div></div>
-    </div>
-    <div class="note pop"><span class="emoji">👫</span><span><b>혼자 다니지 않고</b>, 나갈 때는 <b>부모님께 꼭 알려요</b></span></div>
-  </section>
+    <!-- 16 낯선 사람 -->
+    <section class="slide" data-t="4">
+      <div><div class="kicker">사이버·개인 안전</div><h2>낯선 사람이 다가오면?</h2></div>
+      <div class="steps c3 flow say">
+        <div class="step"><span class="n">1</span><div class="word">"안 돼요!"</div><p style="color:var(--fg)">따라가지 않아요</p></div>
+        <div class="step"><span class="n">2</span><div class="word">"싫어요!"</div><p>큰 소리로 말해요</p></div>
+        <div class="step"><span class="n">3</span><div class="word">"도와주세요!"</div><p>주변 어른께 도움을 청해요</p></div>
+      </div>
+      <div class="note"><div class="pic"><svg class="ic"><use href="#friends"/></svg></div><span><b>혼자 다니지 않고</b>, 나갈 때는 <b>부모님께 꼭 알려요</b></span></div>
+    </section>
 
-  <!-- 17 퀴즈 3 -->
-  <section class="slide quiz cyber" data-t="4">
-    <div class="head"><span class="badge">퀴즈 ③</span><h2><span class="emoji">🤔</span>O일까요, X일까요?</h2></div>
-    <div class="q pop"><span class="qmark">Q</span><span>게임에서 만난 친구가 집 주소를 물어보면 알려 준다.</span></div>
-    <div class="opts ox" data-good="<b>정답!</b> 온라인에서 만난 사람에게는 개인정보를 알려주지 않아요." data-bad="<b>땡!</b> 주소는 소중한 개인정보예요. 알려주지 말고 어른께 말해요.">
-      <button class="opt o">O</button>
-      <button class="opt x" data-correct>X</button>
-    </div>
-    <div class="feedback"></div>
-  </section>
+    <!-- 17 퀴즈 3 -->
+    <section class="slide quiz" data-t="4">
+      <div class="slab">
+        <div class="kicker">퀴즈 ③</div>
+        <div class="sub">O일까요, X일까요?</div>
+        <div class="q">게임에서 만난 친구가 집 주소를 물어보면 알려 준다.</div>
+      </div>
+      <div class="qcol">
+        <div class="opts ox" data-good="<b>정답!</b> 온라인에서 만난 사람에게는 개인정보를 알려주지 않아요." data-bad="<b>땡!</b> 주소는 소중한 개인정보예요. 알려주지 말고 어른께 말해요.">
+          <button class="opt">O</button>
+          <button class="opt" data-correct>X</button>
+        </div>
+        <div class="fb"></div>
+      </div>
+    </section>
 
-  <!-- 18 다짐 -->
-  <section class="slide" data-t="0">
-    <div class="head"><h2><span class="emoji">🤙</span>모두 함께 읽어요! 안전 약속</h2></div>
-    <ul class="pledge">
-      <li class="pop"><span class="n">1</span><span class="emoji">🔥</span><span>난방기구는 <b>쓰고 나면 꼭 끕니다.</b></span></li>
-      <li class="pop"><span class="n">2</span><span class="emoji">🐧</span><span>빙판길은 <b>손 빼고 천천히</b> 걷습니다.</span></li>
-      <li class="pop"><span class="n">3</span><span class="emoji">🧼</span><span>비누로 <b>30초 손 씻기</b>를 합니다.</span></li>
-      <li class="pop"><span class="n">4</span><span class="emoji">📱</span><span>스마트폰은 <b>약속한 시간만</b> 씁니다.</span></li>
-      <li class="pop"><span class="n">5</span><span class="emoji">✋</span><span>낯선 사람은 <b>따라가지 않습니다.</b></span></li>
-    </ul>
-    <div class="actions pop">
-      <span class="pillbtn"><span class="emoji">🚒</span>화재·응급 119</span>
-      <span class="pillbtn"><span class="emoji">🚓</span>범죄·위험 112</span>
-      <span class="pillbtn primary"><span class="emoji">⛄</span>건강하게 다시 만나요!</span>
-    </div>
-  </section>
+    <!-- 18 다짐 -->
+    <section class="slide pledge" data-t="5">
+      <div class="lead">
+        <div class="kicker">마무리 · 모두 함께 읽어요</div>
+        <h1>안전 약속</h1>
+        <p>오른쪽 약속을 소리 내어 읽어 봐요.</p>
+        <div class="calls">
+          <div class="call"><b>119</b>화재·응급</div>
+          <div class="call"><b>112</b>범죄·위험</div>
+        </div>
+        <div class="bye">건강하게 다시 만나요!</div>
+      </div>
+      <div class="slab">
+        <ol>
+          <li><i>1</i><span>난방기구는 <em>쓰고 나면 꼭 끕니다.</em></span><svg class="ic"><use href="#power"/></svg></li>
+          <li><i>2</i><span>빙판길은 <em>손 빼고 천천히</em> 걷습니다.</span><svg class="ic"><use href="#feet"/></svg></li>
+          <li><i>3</i><span>비누로 <em>30초 손 씻기</em>를 합니다.</span><svg class="ic"><use href="#soap"/></svg></li>
+          <li><i>4</i><span>스마트폰은 <em>약속한 시간만</em> 씁니다.</span><svg class="ic"><use href="#clock"/></svg></li>
+          <li><i>5</i><span>낯선 사람은 <em>따라가지 않습니다.</em></span><svg class="ic"><use href="#stop"/></svg></li>
+        </ol>
+      </div>
+    </section>
+  </main>
 
-  <div id="bar"></div>
-  <div id="hint">← → 넘기기 · F 전체화면</div>
+  <!-- 아래 바 -->
+  <footer id="bar">
+    <div class="hint"><kbd>←</kbd><kbd>→</kbd> 넘기기 · <kbd>F</kbd> 전체화면</div>
+    <div id="segs"></div>
+    <div id="page"></div>
+  </footer>
 </div>
 
 <script>
 (function(){
   var stage=document.getElementById('stage');
   var slides=[].slice.call(document.querySelectorAll('.slide'));
-  var navItems=[].slice.call(document.querySelectorAll('#nav li'));
-  var bar=document.getElementById('bar'), page=document.getElementById('page');
-  var cur=0, snowOn=false;
-  if(location.search.indexOf('still')>=0) document.body.classList.add('still'); // 미리보기 캡처용
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  var segs=document.getElementById('segs'), page=document.getElementById('page');
+  var cur=0;
+
+  slides.forEach(function(){ segs.appendChild(document.createElement('i')); });
+  var segEls=[].slice.call(segs.children);
 
   function fit(){
     var s=Math.min(window.innerWidth/1600, window.innerHeight/900);
@@ -445,39 +540,45 @@
   }
   window.addEventListener('resize',fit); fit();
 
+  function pad(n){return (n<10?'0':'')+n}
   function show(i){
     if(i<0||i>=slides.length) return;
     slides[cur].classList.remove('active');
     cur=i;
-    var s=slides[cur];
-    s.classList.add('active');
-    bar.style.width=((cur+1)/slides.length*100)+'%';
-    page.textContent=(cur+1)+' / '+slides.length;
-    snowOn=s.hasAttribute('data-snow');
-    navItems.forEach(function(li){ li.classList.toggle('on', li.getAttribute('data-t')===s.getAttribute('data-t')); });
+    var t=+slides[cur].getAttribute('data-t');
+    slides[cur].classList.add('active');
+    tabs.forEach(function(el){ el.classList.toggle('on', +el.getAttribute('data-t')===t); });
+    segEls.forEach(function(el,k){ el.className = k<cur ? 'done' : (k===cur ? 'cur' : ''); });
+    page.innerHTML=pad(cur+1)+' <span>/ '+pad(slides.length)+'</span>';
     if(location.hash!=='#'+(cur+1)) history.replaceState(null,'','#'+(cur+1));
   }
   function next(){show(cur+1)} function prev(){show(cur-1)}
+  function fs(){ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen(); }
 
   document.addEventListener('keydown',function(e){
     if(['ArrowRight','PageDown',' ','Enter'].indexOf(e.key)>=0){e.preventDefault();next();}
     else if(['ArrowLeft','PageUp','Backspace'].indexOf(e.key)>=0){e.preventDefault();prev();}
     else if(e.key==='Home'){show(0)}
     else if(e.key==='End'){show(slides.length-1)}
-    else if(e.key==='f'||e.key==='F'){
-      if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
-    }
+    else if(e.key==='f'||e.key==='F'){fs()}
   });
   document.addEventListener('fullscreenchange',fit);
+
+  [].forEach.call(document.querySelectorAll('[data-go]'),function(el){
+    el.addEventListener('click',function(){ show(+el.getAttribute('data-go')); el.blur(); });
+  });
+  document.getElementById('fsBtn').addEventListener('click',fs);
+
+  // 화면 클릭: 왼쪽 1/5은 이전, 나머지는 다음 (버튼·퀴즈 보기 제외)
   document.addEventListener('click',function(e){
-    if(e.target.closest('.opt')) return;           // 퀴즈 보기는 넘기지 않음
+    if(e.target.closest('.opt, .nav-click')) return;
     if(e.clientX < window.innerWidth*0.2) prev(); else next();
   });
   document.addEventListener('contextmenu',function(e){e.preventDefault();prev();});
 
   // 퀴즈
   [].forEach.call(document.querySelectorAll('.opts'),function(box){
-    var fb=box.parentNode.querySelector('.feedback');
+    var fb=box.parentNode.querySelector('.fb');
     var opts=[].slice.call(box.querySelectorAll('.opt'));
     opts.forEach(function(btn){
       btn.addEventListener('click',function(){
@@ -485,38 +586,16 @@
         opts.forEach(function(b){b.classList.remove('right','wrong','dim')});
         btn.classList.add(ok?'right':'wrong');
         if(ok) opts.forEach(function(b){ if(b!==btn) b.classList.add('dim'); });
-        fb.innerHTML=ok?box.dataset.good:box.dataset.bad;
-        fb.className='feedback show '+(ok?'good':'bad');
+        fb.innerHTML='<i class="mk '+(ok?'ok':'no')+'">'+(ok?'✓':'✕')+'</i><span>'+(ok?box.dataset.good:box.dataset.bad)+'</span>';
+        fb.className='fb show';
         btn.blur();
       });
     });
   });
 
-  // 눈 내리는 효과 (표지·주제 시작 장)
-  var cv=document.getElementById('snow'), ctx=cv.getContext('2d');
-  cv.width=1600; cv.height=780;
-  var flakes=[], alpha=0;
-  for(var k=0;k<130;k++) flakes.push({x:Math.random()*1600,y:Math.random()*780,r:2+Math.random()*5,
-    v:.6+Math.random()*1.5,d:Math.random()*Math.PI*2});
-  function tick(){
-    alpha=Math.max(0,Math.min(1,alpha+(snowOn?0.02:-0.05)));
-    ctx.clearRect(0,0,1600,780);
-    if(alpha>0.01){
-      ctx.fillStyle='rgba(255,255,255,'+(0.85*alpha)+')';
-      for(var i=0;i<flakes.length;i++){
-        var f=flakes[i]; f.y+=f.v; f.d+=0.01; f.x+=Math.sin(f.d)*0.6;
-        if(f.y>790){f.y=-10;f.x=Math.random()*1600;}
-        ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.fill();
-      }
-    }
-    requestAnimationFrame(tick);
-  }
-  tick();
-
   var start=parseInt(location.hash.slice(1),10);
   slides[0].classList.add('active');
   show(start>0&&start<=slides.length ? start-1 : 0);
-  setTimeout(function(){document.getElementById('hint').style.opacity=0},6000);
 })();
 </script>
 </body>
